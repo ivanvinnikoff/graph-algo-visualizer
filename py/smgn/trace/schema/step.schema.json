@@ -1,0 +1,782 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "smgn/step.schema.json",
+  "title": "SMGN: знімок кроку (логічний, повний)",
+  "$ref": "#/$defs/step",
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ids": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/id"
+      }
+    },
+    "textState": {
+      "enum": [
+        "normal",
+        "changed",
+        "current",
+        "muted",
+        "emph",
+        "error"
+      ]
+    },
+    "segment": {
+      "type": "object",
+      "required": [
+        "text"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "state": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/textState"
+          }
+        }
+      }
+    },
+    "rich": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/segment"
+          }
+        }
+      ]
+    },
+    "value": {
+      "oneOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "attrs": {
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "number",
+          "string",
+          "boolean",
+          "null",
+          "array"
+        ]
+      }
+    },
+    "ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "panel"
+      ],
+      "properties": {
+        "panel": {
+          "$ref": "#/$defs/id"
+        },
+        "vertex": {
+          "$ref": "#/$defs/id"
+        },
+        "edge": {
+          "$ref": "#/$defs/id"
+        },
+        "path": {
+          "$ref": "#/$defs/ids"
+        },
+        "cell": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      }
+    },
+    "vertexState": {
+      "enum": [
+        "unvisited",
+        "frontier",
+        "final",
+        "partial",
+        "current",
+        "source",
+        "sink",
+        "overflow",
+        "reached",
+        "dead_end",
+        "merged",
+        "added",
+        "removed",
+        "hidden",
+        "dim",
+        "selected",
+        "queued",
+        "settled",
+        "terminal",
+        "idle"
+      ]
+    },
+    "edgeState": {
+      "enum": [
+        "normal",
+        "examined",
+        "tree",
+        "path",
+        "path2",
+        "path3",
+        "augmenting",
+        "bottleneck",
+        "thin",
+        "hidden",
+        "removed",
+        "reverse",
+        "saturated",
+        "dead",
+        "added",
+        "flow",
+        "loop",
+        "dim",
+        "selected",
+        "relaxed",
+        "bucket1",
+        "bucket2",
+        "bucket3",
+        "bucket4",
+        "bucket5",
+        "trial"
+      ]
+    },
+    "cellState": {
+      "enum": [
+        "normal",
+        "changed",
+        "current",
+        "pivot",
+        "negative",
+        "muted",
+        "selected",
+        "loop"
+      ]
+    },
+    "itemState": {
+      "enum": [
+        "normal",
+        "current",
+        "added",
+        "removed",
+        "rejected",
+        "loop",
+        "head",
+        "path",
+        "path2",
+        "path3",
+        "muted"
+      ]
+    },
+    "vertex": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "$ref": "#/$defs/rich"
+        },
+        "badge": {
+          "$ref": "#/$defs/rich"
+        },
+        "state": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/vertexState"
+          }
+        },
+        "attrs": {
+          "$ref": "#/$defs/attrs"
+        },
+        "members": {
+          "$ref": "#/$defs/ids"
+        },
+        "tip": {
+          "type": "string"
+        }
+      }
+    },
+    "edge": {
+      "type": "object",
+      "required": [
+        "u",
+        "v"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "u": {
+          "$ref": "#/$defs/id"
+        },
+        "v": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "$ref": "#/$defs/rich"
+        },
+        "state": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/edgeState"
+          }
+        },
+        "attrs": {
+          "$ref": "#/$defs/attrs"
+        },
+        "members": {
+          "$ref": "#/$defs/ids"
+        },
+        "tip": {
+          "type": "string"
+        }
+      }
+    },
+    "cell": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/value"
+        },
+        {
+          "type": "object",
+          "required": [
+            "v"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "v": {
+              "$ref": "#/$defs/value"
+            },
+            "state": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/cellState"
+              }
+            },
+            "ref": {
+              "$ref": "#/$defs/ref"
+            },
+            "tip": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "item": {
+      "type": "object",
+      "required": [
+        "text"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "$ref": "#/$defs/rich"
+        },
+        "key": {
+          "type": [
+            "number",
+            "string"
+          ]
+        },
+        "state": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/itemState"
+          }
+        },
+        "ref": {
+          "$ref": "#/$defs/ref"
+        }
+      }
+    },
+    "graphPanel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "id",
+        "directed",
+        "layout",
+        "vertices",
+        "edges"
+      ],
+      "properties": {
+        "type": {
+          "const": "graph"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "type": "string"
+        },
+        "directed": {
+          "type": "boolean"
+        },
+        "layout": {
+          "$ref": "#/$defs/id"
+        },
+        "vertices": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/vertex"
+          }
+        },
+        "edges": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/edge"
+          }
+        }
+      }
+    },
+    "matrixPanel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "id",
+        "rows",
+        "cols",
+        "cells"
+      ],
+      "properties": {
+        "type": {
+          "const": "matrix"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "type": "string"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "cols": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "cells": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/cell"
+            }
+          }
+        }
+      }
+    },
+    "tablePanel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "id",
+        "columns",
+        "rows"
+      ],
+      "properties": {
+        "type": {
+          "const": "table"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "type": "string"
+        },
+        "orientation": {
+          "enum": [
+            "rows",
+            "columns"
+          ]
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/rich"
+          }
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/cell"
+            }
+          }
+        }
+      }
+    },
+    "listPanel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "id",
+        "kind",
+        "items"
+      ],
+      "properties": {
+        "type": {
+          "const": "list"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "set",
+            "queue",
+            "stack",
+            "heap",
+            "sequence"
+          ]
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/item"
+          }
+        },
+        "pointers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "varsPanel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "id",
+        "items"
+      ],
+      "properties": {
+        "type": {
+          "const": "vars"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "type": "string"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "value"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "value": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/value"
+                  },
+                  {
+                    "$ref": "#/$defs/rich"
+                  }
+                ]
+              },
+              "state": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/textState"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "textPanel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "id",
+        "text"
+      ],
+      "properties": {
+        "type": {
+          "const": "text"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "text": {
+          "$ref": "#/$defs/rich"
+        }
+      }
+    },
+    "container": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "children"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "row",
+            "column",
+            "tabs"
+          ]
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "type": "string"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/panel"
+          }
+        }
+      }
+    },
+    "panel": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/container"
+        },
+        {
+          "$ref": "#/$defs/graphPanel"
+        },
+        {
+          "$ref": "#/$defs/matrixPanel"
+        },
+        {
+          "$ref": "#/$defs/tablePanel"
+        },
+        {
+          "$ref": "#/$defs/listPanel"
+        },
+        {
+          "$ref": "#/$defs/varsPanel"
+        },
+        {
+          "$ref": "#/$defs/textPanel"
+        }
+      ]
+    },
+    "event": {
+      "type": "object",
+      "required": [
+        "op",
+        "panel"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "enum": [
+            "add_vertex",
+            "remove_vertex",
+            "hide_vertex",
+            "show_vertex",
+            "merge_vertices",
+            "split_vertex",
+            "add_edge",
+            "remove_edge"
+          ]
+        },
+        "panel": {
+          "$ref": "#/$defs/id"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "from": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "$ref": "#/$defs/ids"
+            }
+          ]
+        },
+        "into": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "$ref": "#/$defs/ids"
+            }
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "hint": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "near": {
+              "$ref": "#/$defs/ids"
+            },
+            "dx": {
+              "type": "number"
+            },
+            "dy": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    },
+    "explainLine": {
+      "type": "object",
+      "required": [
+        "text"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "$ref": "#/$defs/rich"
+        },
+        "kind": {
+          "enum": [
+            "text",
+            "formula",
+            "check",
+            "result",
+            "heading"
+          ]
+        },
+        "indent": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        }
+      }
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "i",
+        "level",
+        "caption",
+        "panels"
+      ],
+      "properties": {
+        "i": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "level": {
+          "enum": [
+            "frame",
+            "detail"
+          ]
+        },
+        "group": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "caption": {
+          "type": "object",
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "text": {
+              "$ref": "#/$defs/rich"
+            }
+          }
+        },
+        "explain": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/explainLine"
+          }
+        },
+        "lecture": {
+          "type": "string"
+        },
+        "panels": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/panel"
+          }
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/event"
+          }
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "text"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "q": {
+                "type": "string",
+                "pattern": "^Q-\\d{2}$"
+              },
+              "text": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

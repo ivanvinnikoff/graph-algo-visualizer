@@ -1,0 +1,356 @@
+{
+ "name": "lecture",
+ "title": "Як на слайдах",
+ "tokens": {
+  "blue": "#5B9BD5",
+  "black": "#111111",
+  "green": "#3BAA5C",
+  "red": "#E03C31",
+  "yellow": "#F2C230",
+  "orange": "#F39C34",
+  "darkblue": "#1F4E99",
+  "ghost": "#9AA7B4",
+  "ink": "#1d2733",
+  "paper": "#ffffff",
+  "muted": "#8a96a3",
+  "hl": "#FFF4C2",
+  "line": "#d5dde6",
+  "purple": "#8E5BD5"
+ },
+ "font": "\"Segoe UI\", Calibri, system-ui, sans-serif",
+ "vertex": {
+  "base": {
+   "fill": "blue",
+   "stroke": "paper",
+   "strokeWidth": 1.5,
+   "text": "paper",
+   "r": 17,
+   "badgeFill": "red",
+   "opacity": 1
+  },
+  "unvisited": {},
+  "frontier": {},
+  "final": {
+   "fill": "black",
+   "badgeFill": "green"
+  },
+  "partial": {
+   "fill": "green"
+  },
+  "current": {
+   "stroke": "red",
+   "strokeWidth": 4
+  },
+  "source": {},
+  "sink": {
+   "fill": "orange"
+  },
+  "overflow": {
+   "fill": "blue",
+   "text": "paper",
+   "badgeFill": "ink"
+  },
+  "reached": {
+   "stroke": "green",
+   "strokeWidth": 3
+  },
+  "dead_end": {
+   "fill": "ghost",
+   "dash": "3 2"
+  },
+  "merged": {
+   "stroke": "purple",
+   "strokeWidth": 3
+  },
+  "added": {
+   "stroke": "green",
+   "strokeWidth": 4
+  },
+  "removed": {
+   "opacity": 0.35,
+   "dash": "4 3"
+  },
+  "hidden": {
+   "opacity": 0.15
+  },
+  "dim": {
+   "opacity": 0.4
+  },
+  "selected": {
+   "stroke": "yellow",
+   "strokeWidth": 5
+  },
+  "queued": {
+   "fill": "red",
+   "badgeFill": "red"
+  },
+  "settled": {
+   "fill": "black",
+   "badgeFill": "black"
+  },
+  "terminal": {
+   "fill": "black",
+   "badgeFill": "ink"
+  },
+  "idle": {
+   "fill": "paper",
+   "stroke": "blue",
+   "strokeWidth": 1.5,
+   "text": "ink",
+   "badgeFill": "ink"
+  }
+ },
+ "edge": {
+  "base": {
+   "stroke": "blue",
+   "width": 1.6,
+   "opacity": 1,
+   "labelFill": "ink"
+  },
+  "normal": {},
+  "examined": {
+   "stroke": "black",
+   "width": 2.4
+  },
+  "tree": {
+   "stroke": "darkblue",
+   "width": 3
+  },
+  "path": {
+   "stroke": "green",
+   "width": 3.5
+  },
+  "path2": {
+   "stroke": "red",
+   "width": 3.5
+  },
+  "path3": {
+   "stroke": "yellow",
+   "width": 3.5
+  },
+  "augmenting": {
+   "stroke": "red",
+   "width": 3.5
+  },
+  "bottleneck": {
+   "width": 5.5
+  },
+  "thin": {
+   "stroke": "green"
+  },
+  "hidden": {
+   "dash": "5 4",
+   "opacity": 0.5
+  },
+  "removed": {
+   "opacity": 0.3,
+   "dash": "2 3"
+  },
+  "reverse": {
+   "dash": "6 3"
+  },
+  "saturated": {
+   "opacity": 0.35
+  },
+  "dead": {
+   "dash": "4 4"
+  },
+  "added": {
+   "stroke": "green",
+   "width": 3
+  },
+  "flow": {
+   "stroke": "red",
+   "width": 2.4
+  },
+  "loop": {
+   "stroke": "orange"
+  },
+  "dim": {
+   "opacity": 0.35
+  },
+  "selected": {
+   "stroke": "yellow",
+   "width": 5
+  },
+  "relaxed": {
+   "stroke": "black",
+   "width": 2.2
+  },
+  "bucket1": {
+   "stroke": "red",
+   "width": 2.4
+  },
+  "bucket2": {
+   "stroke": "green",
+   "width": 2.4
+  },
+  "bucket3": {
+   "stroke": "blue",
+   "width": 2.4
+  },
+  "bucket4": {
+   "stroke": "yellow",
+   "width": 2.4
+  },
+  "bucket5": {
+   "stroke": "black",
+   "width": 2.4
+  },
+  "trial": {
+   "stroke": "red",
+   "dash": "5 4",
+   "width": 2
+  }
+ },
+ "priority": {
+  "vertex": [
+   "selected",
+   "current",
+   "removed",
+   "added",
+   "hidden",
+   "dim",
+   "terminal",
+   "overflow",
+   "sink",
+   "source",
+   "settled",
+   "final",
+   "partial",
+   "merged",
+   "dead_end",
+   "reached",
+   "queued",
+   "idle",
+   "frontier",
+   "unvisited"
+  ],
+  "edge": [
+   "selected",
+   "removed",
+   "added",
+   "bottleneck",
+   "augmenting",
+   "path",
+   "path2",
+   "path3",
+   "trial",
+   "thin",
+   "examined",
+   "relaxed",
+   "tree",
+   "flow",
+   "bucket1",
+   "bucket2",
+   "bucket3",
+   "bucket4",
+   "bucket5",
+   "loop",
+   "dead",
+   "saturated",
+   "reverse",
+   "hidden",
+   "dim",
+   "normal"
+  ]
+ },
+ "cell": {
+  "base": {
+   "bg": "paper",
+   "fill": "ink",
+   "weight": 400
+  },
+  "normal": {},
+  "changed": {
+   "fill": "red",
+   "weight": 700
+  },
+  "current": {
+   "bg": "hl"
+  },
+  "pivot": {
+   "bg": "hl",
+   "weight": 700
+  },
+  "negative": {
+   "fill": "red"
+  },
+  "muted": {
+   "fill": "muted"
+  },
+  "selected": {
+   "bg": "yellow"
+  },
+  "loop": {
+   "fill": "orange"
+  }
+ },
+ "item": {
+  "base": {
+   "bg": "paper",
+   "fill": "ink",
+   "stroke": "line",
+   "weight": 400
+  },
+  "normal": {},
+  "current": {
+   "bg": "hl",
+   "stroke": "red",
+   "weight": 700
+  },
+  "head": {
+   "stroke": "darkblue",
+   "weight": 700
+  },
+  "added": {
+   "stroke": "green"
+  },
+  "removed": {
+   "fill": "muted",
+   "deco": "line-through"
+  },
+  "rejected": {
+   "fill": "muted",
+   "deco": "line-through"
+  },
+  "loop": {
+   "fill": "orange"
+  },
+  "path": {
+   "stroke": "green"
+  },
+  "path2": {
+   "stroke": "red"
+  },
+  "path3": {
+   "stroke": "yellow"
+  },
+  "muted": {
+   "fill": "muted"
+  }
+ },
+ "text": {
+  "base": {
+   "fill": "ink",
+   "weight": 400
+  },
+  "normal": {},
+  "changed": {
+   "fill": "red",
+   "weight": 700
+  },
+  "current": {
+   "weight": 700
+  },
+  "muted": {
+   "opacity": 0.55
+  },
+  "emph": {
+   "weight": 700
+  },
+  "error": {
+   "fill": "red"
+  }
+ }
+}

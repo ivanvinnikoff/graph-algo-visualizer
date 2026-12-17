@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SMGN — алгоритми на графах</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Ccircle cx=%228%22 cy=%228%22 r=%226%22 fill=%22%232F6FB0%22/%3E%3C/svg%3E">
+<meta name="description" content="Навчальний застосунок для покрокової візуалізації алгоритмів пошуку на графах. Користувач вставляє матрицю суміжності або список ребер, обирає алгоритм (найкоротші й k найкоротших шляхів, найширші шляхи, Кайбель–Пейнхардт, максимальний потік: Форд–Фалкерсон, Едмондс–Карп, Дініц) і гортає кроки вперед і назад, як кадри слайдів лекції. Граф, черга, таблиці й матриці малюються в SVG; вершини можна перетягувати, крок — зберегти як SVG або PNG. Кожен крок має пояснення з формулами й числами; вибрані кроки експортуються в один документ для друку чи PDF і в PNG.">
+<style>
+/* VOICE: навчальний інструмент, спокійний і точний, як добрий конспект
+   IDEA: слайд лекції, який можна гортати: великий кадр, підпис кроку, стрічка кадрів
+   PICTURE: сам граф кроку (SVG) — головне на першому екрані
+   COLOUR and TYPE: білий «слайд» на холодному сірому, акцент — блакитний вершин зі слайдів (#2F6FB0), червоний для змін; системний шрифт
+   LAYOUT: ліворуч ввід і параметри, праворуч плеєр, кадр і стрічка; нижче 900px — одна колонка */
+:root{color-scheme:light dark;--bg:light-dark(#eef2f6,#11161c);--panel:light-dark(#fff,#1a2129);--ink:light-dark(#18222d,#e3e9ef);--mute:light-dark(#5d6b79,#98a6b4);--line:light-dark(#d6dee7,#2c3743);--acc:light-dark(#2F6FB0,#7fb2ea);--red:#d2382c;--ok:light-dark(#1c7a43,#6fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;padding:14px max(2vw,14px) 8px}
+h1{font-size:22px;line-height:1.1;margin:0}
+#engine{color:var(--mute);font-size:13px}
+.app{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:16px;padding:0 max(2vw,14px) 24px;align-items:start}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.side{order:2}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+.side{display:grid;gap:14px}
+h2{font-size:14px;margin:0 0 8px;color:var(--mute);font-weight:600}
+textarea{width:100%;min-height:150px;font:14px/1.4 ui-monospace,Consolas,monospace;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);resize:vertical}
+select,input[type=number],input[type=text]{font:inherit;font-size:16px;min-height:40px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);width:100%}
+.field{display:grid;gap:3px;margin:8px 0}.field label{font-size:13px;color:var(--mute)}.field small{color:var(--mute);font-size:12px}
+.q{font-size:11px;padding:0 5px;border-radius:4px;background:light-dark(#fff1c9,#4a3d14);color:light-dark(#6b4e00,#f3d27a)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{font:inherit;min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+button.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600;width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{font-size:13px;min-height:36px;text-align:left}.chip[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+#inputinfo{font-size:13px;color:var(--mute);margin:6px 0 0}#inputinfo.bad{color:var(--red)}
+#warnings{font-size:12px;color:#b26b00;white-space:pre-line;margin:2px 0 0}
+.main{display:grid;gap:12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar button{min-width:44px;min-height:44px;font-size:17px}#prev,#next{font-size:26px;line-height:1;padding-top:2px}
+#slider{flex:1 1 160px;accent-color:var(--acc);min-height:44px}
+#counter{font-variant-numeric:tabular-nums;min-width:9em;font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;font-size:14px;min-height:42px}.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+.stage{background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px;overflow-x:auto;touch-action:none;min-height:340px;display:grid;place-items:start center}
+.stage svg{width:100%;height:auto;display:block}
+#loading{place-self:center;text-align:center;color:#3b4855;padding:40px 10px;max-width:640px;overflow-wrap:anywhere}#loading.bad{color:#b3261e}#retry{margin-top:14px;background:#fff;color:#18222d}
+button:disabled{opacity:.5;cursor:not-allowed}
+.spin{width:34px;height:34px;border:3px solid #cdd9e5;border-top-color:#2F6FB0;border-radius:50%;margin:0 auto 12px;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+#lecture{color:var(--mute);font-size:13px}
+.status{font-size:13px;color:var(--mute);min-height:1.5em}.status.ok{color:var(--ok)}.status.bad{color:var(--red)}
+#result{font-size:14px}
+#timeline{list-style:none;margin:0;padding:0;max-height:300px;overflow-y:auto;border-top:1px solid var(--line)}
+#timeline li{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:stretch;border-bottom:1px solid var(--line)}
+#timeline input.pick{width:20px;height:20px;margin:auto;accent-color:var(--acc);cursor:pointer}
+#timeline button{display:grid;grid-template-columns:8.5em 1fr;gap:8px;width:100%;text-align:left;border:0;border-radius:0;padding:7px 8px;min-height:36px;font-size:13px;background:transparent}
+#timeline button.detail{color:var(--mute);padding-left:22px}#timeline button.on{background:light-dark(#e3eefa,#1d3550);color:var(--ink)}
+@media(max-width:600px){#timeline button{grid-template-columns:1fr}}
+.file{position:relative;overflow:hidden;display:inline-grid;place-items:center}.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+details summary{cursor:pointer;color:var(--mute);font-size:13px}
+#explain .explain{font-size:14px}.muted{color:var(--mute);margin:0}
+.explain{list-style:none;margin:0;padding:0;display:grid;gap:3px;line-height:1.45}.explain li{overflow-wrap:anywhere}
+.explain .x-heading{font-weight:700;margin-top:6px}.explain .x-formula{font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.explain .x-result{font-weight:600}.explain .chg{color:var(--red)}
+.explain .xk{font:600 11px system-ui,sans-serif;border-radius:4px;padding:0 5px;margin-right:6px;background:light-dark(#e3eefa,#1d3550);color:light-dark(#234b75,#cfe2f7)}
+.explain .x-check .xk{background:light-dark(#fff1c9,#4a3d14);color:light-dark(#6b4e00,#f3d27a)}.explain .x-result .xk{background:light-dark(#dff3e6,#173d27);color:light-dark(#1c5e36,#9be0b5)}
+#explaincard{max-height:420px;overflow-y:auto}
+.exportbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.exportbar .primary{width:auto}#selcount{font-size:13px;color:var(--mute);margin-right:auto}
+kbd{font:12px ui-monospace,monospace;border:1px solid var(--line);border-radius:4px;padding:0 4px}
+</style>
+</head>
+<body>
+<header>
+  <h1>SMGN · алгоритми на графах крок за кроком</h1>
+  <span id="engine">Запускаю Python у браузері…</span>
+</header>
+<div class="app">
+  <aside class="side">
+    <section class="card">
+      <h2>Приклади з лекцій і методички</h2>
+      <div class="chips" id="examples"></div>
+    </section>
+    <section class="card">
+      <h2>Граф</h2>
+      <div class="row2">
+        <div class="field"><label for="format">Формат</label>
+          <select id="format"><option value="auto">Автовизначення</option><option value="matrix">Матриця суміжності</option><option value="edges">Список ребер u v w</option><option value="labeled">Матриця з підписами (Lab5)</option></select></div>
+        <div class="field"><label for="directed">Тип графа</label>
+          <select id="directed"><option value="auto">За матрицею</option><option value="0">Неорієнтований</option><option value="1">Орієнтований</option></select></div>
+      </div>
+      <textarea id="text" spellcheck="false" aria-label="Матриця суміжності або список ребер"></textarea>
+      <p id="inputinfo"></p><p id="warnings"></p>
+      <details><summary>Які формати підходять</summary>
+        <p style="font-size:13px">Матриця методички: рядки з цифр без роздільників (<code>00500700</code>), 0 — немає ребра. Матриця з роздільниками: пробіл, кома, <code>;</code> або таб (вставка з Excel); <code>inf</code>, <code>∞</code>, <code>-</code> — нескінченність. Список ребер: рядок <code>u v w</code>, без ваги w = 1. Матриця з підписами (лаба 5): скопіюйте з Excel блок варіанта разом із підписами (<code>Вар. 4  a … g  t</code> / <code>s</code>, <code>a</code> … <code>g</code>); порожня клітинка — немає дуги, s і t беруться з підписів.</p></details>
+    </section>
+    <section class="card">
+      <h2>Алгоритм</h2>
+      <div class="field"><label for="algo">Алгоритм</label><select id="algo"></select></div>
+      <div id="params"></div>
+      <button class="primary" id="run" type="button" disabled>Побудувати трасу</button>
+    </section>
+    <section class="card">
+      <h2>Траса і розкладка</h2>
+      <div class="chips">
+        <button id="resetlayout" type="button">Скинути розкладку</button>
+        <span class="file"><button type="button" tabindex="-1">Відкрити трасу .json</button><input id="openjson" type="file" accept=".json,application/json" aria-label="Відкрити файл траси"></span>
+        <button id="savejson" type="button">Зберегти трасу .json</button>
+      </div>
+    </section>
+  </aside>
+  <main class="main">
+    <div class="card">
+      <div class="bar" role="toolbar" aria-label="Плеєр">
+        <button id="first" type="button" aria-label="На початок (Home)">⏮</button>
+        <button id="prev" type="button" aria-label="Назад (←)">‹</button>
+        <button id="play" type="button" aria-label="Відтворити">▶</button>
+        <button id="next" type="button" aria-label="Вперед (→)">›</button>
+        <button id="last" type="button" aria-label="У кінець (End)">⏭</button>
+        <input id="slider" type="range" min="0" max="0" value="0" aria-label="Перейти до кроку">
+        <span id="counter">—</span>
+        <span class="seg" role="group" aria-label="Гранулярність кроків">
+          <button type="button" data-mode="frame" aria-pressed="true">Кадри лекції</button>
+          <button type="button" data-mode="detail" aria-pressed="false">Детально</button>
+        </span>
+      </div>
+    </div>
+    <div class="stage" id="stage"><div id="loading"><div class="spin"></div><div id="loadmsg">Завантаження…</div><button id="retry" type="button" hidden>Спробувати ще раз</button></div></div>
+    <div class="bar">
+      <button id="savesvg" type="button">Зберегти крок SVG</button>
+      <button id="savepng" type="button">PNG</button>
+      <button id="copysvg" type="button">Копіювати SVG</button>
+      <span id="lecture"></span>
+    </div>
+    <section class="card" id="explaincard" aria-live="polite">
+      <h2>Пояснення кроку</h2>
+      <div id="explain"><p class="muted">Побудуйте трасу — тут з'явиться пояснення: що перевірялось, що змінилось і чому.</p></div>
+    </section>
+    <div id="status" class="status" role="status"></div>
+    <div id="result"></div>
+    <section class="card">
+      <h2>Стрічка кроків · галочка — включити крок в експорт · <kbd>←</kbd> <kbd>→</kbd> <kbd>Home</kbd> <kbd>End</kbd>, пробіл — відтворення; вершини можна перетягувати</h2>
+      <div class="exportbar">
+        <span id="selcount">Вибрано для експорту: —</span>
+        <span class="seg" role="group" aria-label="Швидкий вибір кроків">
+          <button type="button" id="selframes">Кадри</button><button type="button" id="selall">Усі</button><button type="button" id="selnone">Жодного</button>
+        </span>
+        <button type="button" id="exportdoc" class="primary" disabled>Експорт ітерацій</button>
+        <button type="button" id="exportpng" disabled>PNG вибраних (.zip)</button>
+      </div>
+      <ol id="timeline"></ol>
+    </section>
+  </main>
+</div>
+<script type="module" src="app/main.js"></script>
+</body>
+</html>
